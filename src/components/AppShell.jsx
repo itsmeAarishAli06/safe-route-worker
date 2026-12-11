@@ -77,16 +77,16 @@ function SidebarContent({ onNavigate, notificationCount, pathname, workerProfile
             onClick={onNavigate}
             className={({ isActive }) => `nav-link ${isNavItemActive(to, pathname, isActive) ? "nav-link-active" : ""}`}
           >
-            <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
-            <span>{label}</span>
+            <span className="nav-icon-wrap"><Icon size={17} strokeWidth={1.9} aria-hidden="true" /></span>
+            <span className="nav-link-label">{label}</span>
             {badge && notificationCount > 0 && <span className="nav-count" aria-label={`${notificationCount} open updates`}>{notificationCount}</span>}
           </NavLink>
         ))}
       </nav>
       <div className="sidebar-account-label">ACCOUNT</div>
       <NavLink to="/profile" onClick={onNavigate} className={({ isActive }) => `nav-link account-link ${isActive ? "nav-link-active" : ""}`}>
-        <UserRound size={18} strokeWidth={1.9} aria-hidden="true" />
-        <span>Worker profile</span>
+        <span className="nav-icon-wrap"><UserRound size={17} strokeWidth={1.9} aria-hidden="true" /></span>
+        <span className="nav-link-label">Worker profile</span>
       </NavLink>
       <div className="sidebar-bottom">
         <div className="secure-note">
