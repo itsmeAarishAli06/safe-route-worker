@@ -1,24 +1,36 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Info, ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import AuthBrandPanel from "../components/AuthBrandPanel.jsx";
 import { useWorkerAuth } from "../services/workerAuth.jsx";
+
+function getSignInErrorMessage(error) {
+  const message = error instanceof Error ? error.message : "Sign-in failed. Please try again.";
+  if (/invalid login credentials|invalid credentials|email or password/i.test(message)) {
+    return "The email or password is incorrect. Check your details and try again.";
+  }
+  if (/email not confirmed/i.test(message)) {
+    return "Please confirm your email address before signing in. Check your inbox for the confirmation link.";
+  }
+  return message.replace(/^Sign-in failed:\s*/i, "");
+}
 
 export default function Login() {
   const auth = useWorkerAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage("");
+    setNotice(null);
     if (auth.configurationError) {
-      setMessage(auth.configurationError);
+      setNotice({ type: "error", text: auth.configurationError });
       return;
     }
     if (!auth.configured) {
-      setMessage("Sign-in is in preview mode. Add the Supabase project URL and publishable/anon key to .env.local to enable staff authentication.");
+      setNotice({ type: "info", text: "Sign-in is in preview mode. Add the Supabase project URL and publishable/anon key to .env.local to enable staff authentication." });
       return;
     }
 
@@ -30,41 +42,35 @@ export default function Login() {
       );
       navigate(location.state?.from?.pathname || "/", { replace: true });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Sign-in failed. Please try again.");
+      setNotice({ type: "error", text: getSignInErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <main className="login-page">
-      <section className="login-brand-panel">
-        <Link to="/" className="brand login-brand">
-          <span className="brand-mark"><img src="/Logo.png" alt="" aria-hidden="true" /></span>
-          <span className="brand-copy"><strong>SafeRoute</strong><span>WORKER PORTAL</span></span>
-        </Link>
-        <div className="login-message">
-          <p className="eyebrow-light">FIELD OPERATIONS</p>
-          <h1>Safer streets<br />start with your work.</h1>
-          <p>Review assigned work, share progress with your team, and help keep your community moving safely.</p>
-        </div>
-        <div className="login-panel-footer">A civic infrastructure service</div>
-      </section>
+    <main className="login-page auth-page auth-page-login">
+      <AuthBrandPanel />
       <section className="login-form-panel">
         <div className="login-form-wrap">
-          <Link to="/" className="back-link"><ArrowLeft size={16} /> Back to portal preview</Link>
+          <Link to="/" className="back-link"><ArrowLeft size={16} /> Worker portal</Link>
           <div className="login-form-heading">
-            <span className="login-icon"><ShieldCheck size={23} /></span>
+            <span className="login-icon"><ShieldCheck size={23} aria-hidden="true" /></span>
             <p className="eyebrow">STAFF ACCESS</p>
             <h2>Sign in to SafeRoute</h2>
-            <p>{auth.configured ? "Sign in to view work assigned to your worker account." : "Use your organization’s staff account to access field assignments."}</p>
+            <p>{auth.configured ? "Sign in to see the assignments and updates linked to your worker account." : "Use your organization’s staff account to access field assignments."}</p>
           </div>
           <form onSubmit={handleSubmit} className="form-stack">
             <label className="field-label" htmlFor="staff-email">Work email <span aria-hidden="true">*</span></label>
-            <input id="staff-email" name="staff-email" type="email" autoComplete="username" required placeholder="you@organization.gov" />
+            <input id="staff-email" name="staff-email" type="email" autoComplete="username" required placeholder="you@organization.gov" onChange={() => notice && setNotice(null)} aria-invalid={notice?.type === "error"} aria-describedby={notice ? "signin-message" : undefined} />
             <label className="field-label" htmlFor="staff-password">Password <span aria-hidden="true">*</span></label>
-            <input id="staff-password" name="staff-password" type="password" autoComplete="current-password" required placeholder="Enter your password" />
-            {message && <p className="form-message" role="status">{message}</p>}
+            <input id="staff-password" name="staff-password" type="password" autoComplete="current-password" required placeholder="Enter your password" onChange={() => notice && setNotice(null)} aria-invalid={notice?.type === "error"} aria-describedby={notice ? "signin-message" : undefined} />
+            {notice && (
+              <p id="signin-message" className={`form-message form-message-${notice.type}`} role={notice.type === "error" ? "alert" : "status"} aria-live={notice.type === "error" ? "assertive" : "polite"}>
+                {notice.type === "error" ? <AlertCircle size={17} aria-hidden="true" /> : <Info size={17} aria-hidden="true" />}
+                <span>{notice.text}</span>
+              </p>
+            )}
             <button className="button button-primary login-submit" type="submit" disabled={isSubmitting || Boolean(auth.configurationError)}>
               {isSubmitting ? "Signing in…" : auth.configured ? "Sign in" : "Continue"} <ArrowRight size={17} />
             </button>

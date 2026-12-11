@@ -12,7 +12,7 @@ export default function Notifications({ assignments }) {
   const notifications = getWorkerNotifications(assignments);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack notifications-page">
       <section className="page-heading">
         <div>
           <p className="eyebrow">FIELD OPERATIONS</p>

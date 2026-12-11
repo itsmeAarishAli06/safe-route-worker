@@ -276,6 +276,12 @@ export default function AssignmentDetail({ assignments, workerActions }) {
   const [confirmation, setConfirmation] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timeoutId = window.setTimeout(() => setNotice(null), 7000);
+    return () => window.clearTimeout(timeoutId);
+  }, [notice]);
+
   if (!assignment) {
     return (
       <section className="panel empty-state not-found">
@@ -424,7 +430,7 @@ export default function AssignmentDetail({ assignments, workerActions }) {
       </section>
 
       {notice && (
-        <div className={`notice-banner notice-${notice.type}`} role={notice.type === "error" ? "alert" : "status"}>
+        <div className={`notice-banner notice-${notice.type}`} role={notice.type === "error" ? "alert" : "status"} aria-live={notice.type === "error" ? "assertive" : "polite"} aria-atomic="true">
           {notice.type === "error" ? <AlertTriangle size={17} /> : <Check size={17} />}
           <span>{notice.text}</span>
           <button aria-label="Dismiss message" onClick={() => setNotice(null)}>×</button>

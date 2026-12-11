@@ -1,10 +1,12 @@
 import { ArrowLeft, BriefcaseBusiness, Phone, ShieldCheck, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
+import { formatWorkerRole } from "../data/workerProfile.js";
 
 export default function WorkerProfile({ profile }) {
   const workerName = profile?.full_name || "Jordan Miller";
   const initials = workerName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const isConnected = Boolean(profile);
+  const role = formatWorkerRole(profile?.role || "worker");
 
   return (
     <div className="page-stack">
@@ -12,17 +14,17 @@ export default function WorkerProfile({ profile }) {
         <div>
           <p className="eyebrow">WORKER ACCOUNT</p>
           <h1>Worker profile</h1>
-          <p className="page-subtitle">Preview of the current field worker profile.</p>
+          <p className="page-subtitle">{isConnected ? "Your account details and access role." : "Preview of the field worker profile."}</p>
         </div>
       </section>
       <section className="profile-layout">
         <article className="panel profile-card">
           <div className="profile-hero">
             <span className="profile-avatar-large">{initials}</span>
-            <div><h2>{workerName}</h2><p>{profile?.worker_department || (profile?.role === "worker" ? "Field Worker" : "Field Technician")}</p></div>
+            <div><h2>{workerName}</h2><p>{role}{profile?.worker_department ? ` · ${profile.worker_department}` : ""}</p></div>
           </div>
           <div className="profile-details">
-            <div><UserRound size={18} /><span><strong>Worker account</strong>Staff access is managed by your organization.</span></div>
+            <div><UserRound size={18} /><span><strong>Account role</strong>{role}</span></div>
             {profile?.role === "worker" && <div><BriefcaseBusiness size={18} /><span><strong>Work area</strong>{profile.worker_department || "Not specified"}</span></div>}
             <div><BriefcaseBusiness size={18} /><span><strong>Assigned work</strong>Assignments linked to your worker account</span></div>
             {profile?.phone && <div><Phone size={18} /><span><strong>Contact phone</strong>{profile.phone}</span></div>}

@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { getWorkerNotifications } from "../data/workerNotifications.js";
+import { formatWorkerRole } from "../data/workerProfile.js";
 import { Button } from "./Button.jsx";
 
 const navItems = [
@@ -29,6 +30,7 @@ const mobileNavItems = [
   { to: "/assignments", label: "Assignments", compactLabel: "Jobs", Icon: ClipboardList, end: true },
   { to: "/assignments/active", label: "Active work", compactLabel: "Active", Icon: Activity, end: true },
   { to: "/assignments/completed", label: "Completed", compactLabel: "Done", ariaLabel: "Completed work", Icon: CheckCheck, end: true },
+  { to: "/notifications", label: "Notifications", compactLabel: "Alerts", Icon: Bell, end: true, badge: true },
   { to: "/profile", label: "Profile", compactLabel: "Profile", Icon: UserRound, end: true },
 ];
 
@@ -53,7 +55,7 @@ function pageContext(pathname) {
 
 function SidebarContent({ onNavigate, notificationCount, pathname, workerProfile, onSignOut }) {
   const workerName = workerProfile?.full_name || "Jordan Miller";
-  const workerRole = workerProfile ? "Field Worker" : "Field Technician";
+  const workerRole = workerProfile ? formatWorkerRole(workerProfile.role) : "Field Technician";
   const initials = workerName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return (
@@ -106,18 +108,19 @@ function SidebarContent({ onNavigate, notificationCount, pathname, workerProfile
   );
 }
 
-function MobileBottomNavigation({ pathname }) {
+function MobileBottomNavigation({ pathname, notificationCount }) {
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-      {mobileNavItems.map(({ to, label, compactLabel, ariaLabel, Icon, end }) => (
+      {mobileNavItems.map(({ to, label, compactLabel, ariaLabel, Icon, end, badge }) => (
         <NavLink
           key={to}
           to={to}
           end={end}
-          aria-label={ariaLabel || label}
+          aria-label={`${ariaLabel || label}${badge && notificationCount ? `, ${notificationCount} open updates` : ""}`}
           className={({ isActive }) => `mobile-bottom-link ${isNavItemActive(to, pathname, isActive) ? "mobile-bottom-link-active" : ""}`}
         >
           <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
+          {badge && notificationCount > 0 && <span className="mobile-nav-count" aria-hidden="true">{notificationCount > 9 ? "9+" : notificationCount}</span>}
           <span className="mobile-bottom-label">{label}</span>
           <span className="mobile-bottom-label-compact" aria-hidden="true">{compactLabel}</span>
         </NavLink>
@@ -151,13 +154,14 @@ function NotificationsMenu({ notifications, onNavigate }) {
 
 function ProfileMenu({ onNavigate, workerProfile, onSignOut }) {
   const workerName = workerProfile?.full_name || "Jordan Miller";
+  const workerRole = workerProfile ? formatWorkerRole(workerProfile.role) : "Field Technician";
   const initials = workerName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return (
     <div className="topbar-popover profile-popover">
       <div className="profile-popover-heading">
         <div className="avatar">{initials}</div>
-        <span><strong>{workerName}</strong><small>{workerProfile ? "Field Worker" : "Field Technician"}</small></span>
+        <span><strong>{workerName}</strong><small>{workerRole}</small></span>
       </div>
       <Link to="/profile" onClick={onNavigate}><UserRound size={16} /> Worker profile</Link>
       {onSignOut ? (
@@ -235,7 +239,7 @@ export default function AppShell({ children, assignments = [], persistenceNotice
           <div className="topbar-actions">
             <span className="shift-status"><span className="online-dot" /> On shift</span>
             <div className="topbar-divider" />
-            <div className="topbar-menu-wrap">
+            <div className="topbar-menu-wrap notification-menu-wrap">
               <button
                 type="button"
                 className={`topbar-icon-button ${activePopover === "notifications" ? "topbar-icon-active" : ""}`}
@@ -263,7 +267,7 @@ export default function AppShell({ children, assignments = [], persistenceNotice
                 aria-controls="worker-profile-menu"
               >
                 <span className="avatar avatar-small">{workerProfile?.full_name?.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "JM"}</span>
-                <span className="topbar-user-copy"><strong>{workerProfile?.full_name || "Jordan Miller"}</strong><small>{workerProfile ? "Field Worker" : "Field Technician"}</small></span>
+                <span className="topbar-user-copy"><strong>{workerProfile?.full_name || "Jordan Miller"}</strong><small>{workerProfile ? formatWorkerRole(workerProfile.role) : "Field Technician"}</small></span>
                 <ChevronDown size={15} />
               </button>
               {activePopover === "profile" && (
@@ -288,7 +292,7 @@ export default function AppShell({ children, assignments = [], persistenceNotice
           <span>{workerProfile ? "Worker assignments · private team updates" : "Temporary mock data · changes save in this browser; photo files are session-only"}</span>
         </footer>
       </div>
-      <MobileBottomNavigation pathname={location.pathname} />
+      <MobileBottomNavigation pathname={location.pathname} notificationCount={notifications.length} />
     </div>
   );
 }

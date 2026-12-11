@@ -5,8 +5,9 @@ import { PriorityBadge, StatusBadge } from "./Badges.jsx";
 
 export default function AssignmentCard({ assignment, compact = false }) {
   const overdue = isOverdue(assignment);
+  const priorityClass = compact ? `assignment-card-priority-${String(assignment.priority).toLowerCase()}` : "";
   return (
-    <article className={`assignment-card ${compact ? "assignment-card-compact" : ""}`}>
+    <article className={`assignment-card ${compact ? "assignment-card-compact assignment-card-priority" : ""} ${priorityClass}`}>
       <div className="assignment-card-main">
         <div className="assignment-card-heading">
           <div className="assignment-title-wrap">

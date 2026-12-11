@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthBrandPanel from "../components/AuthBrandPanel.jsx";
 import { useWorkerAuth } from "../services/workerAuth.jsx";
 
 export default function Register() {
@@ -55,27 +56,16 @@ export default function Register() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-brand-panel">
-        <Link to="/login" className="brand login-brand" aria-label="SafeRoute worker portal sign in">
-          <span className="brand-mark"><img src="/Logo.png" alt="" aria-hidden="true" /></span>
-          <span className="brand-copy"><strong>SafeRoute</strong><span>WORKER PORTAL</span></span>
-        </Link>
-        <div className="login-message">
-          <p className="eyebrow-light">FIELD OPERATIONS</p>
-          <h1>Join the team<br />keeping streets safer.</h1>
-          <p>Create a worker account to receive field assignments and share progress with your team.</p>
-        </div>
-        <div className="login-panel-footer">A civic infrastructure service</div>
-      </section>
+    <main className="login-page auth-page auth-page-register">
+      <AuthBrandPanel isRegister />
       <section className="login-form-panel">
         <div className="login-form-wrap">
           <Link to="/login" className="back-link"><ArrowLeft size={16} /> Back to sign in</Link>
           <div className="login-form-heading">
-            <span className="login-icon"><ShieldCheck size={23} /></span>
+            <span className="login-icon"><ShieldCheck size={23} aria-hidden="true" /></span>
             <p className="eyebrow">WORKER ACCESS</p>
             <h2>Create a worker account</h2>
-            <p>Use your work details. Administrators assign jobs after your account is created.</p>
+            <p>Set up your profile with your work details. Your administrator can assign jobs after registration.</p>
           </div>
           <form onSubmit={handleSubmit} className="form-stack">
             <label className="field-label" htmlFor="worker-name">Full name <span aria-hidden="true">*</span></label>
